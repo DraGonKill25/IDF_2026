@@ -49,7 +49,13 @@ const R={preliminary:'Préliminaire','semi-final':'Demi-finale',final:'Finale'};
 const M={or:['gold','🥇','Champion !','#ffd45a'],argent:['silver','🥈','Médaille d’argent','#dce4f2'],bronze:['bronze','🥉','Médaille de bronze','#e8955a']};
 let D, filtre='', brut='', fetes=new Set();
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
-const medaille=p=>p.round==='final'&&M[norm(p.resultat)];
+const medaille=p=>{
+  if(p.round!=='final')return;
+  const r=norm(p.resultat), m=M[r.startsWith('champion')?'or':r]||M[['','or','argent','bronze'][p.rang]];
+  if(m!==M.or)return m;
+  const titre=/^(Paire|Équipe)/.test(p.categorie)?'Champions !':p.categorie.includes('Femmes')?'Championne !':'Champion !';
+  return [m[0],m[1],titre,m[3]];
+};
 const etat=p=>{const r=norm(p.resultat);return r.startsWith('qualif')?'q':r.startsWith('elimin')?'e':''};
 const noms=p=>p.nom.split(' + ');
 const tous=()=>[...new Set(D.passages.flatMap(noms))];
@@ -85,7 +91,7 @@ function affiche(){
   $('qui').hidden=t!=='a';c.width=1080;c.height=H;
   const ecrit=(s,y,taille,coul='#fff')=>{x.font=`italic 800 ${taille}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.fillStyle=coul;x.fillText(s,540,y,980)};
   const liste=t==='a'?de(a):visibles(), gagne=liste.filter(medaille);
-  const best=['or','argent','bronze'].map(k=>gagne.find(p=>norm(p.resultat)===k)).find(Boolean);
+  const best=['gold','silver','bronze'].map(k=>gagne.find(p=>medaille(p)[0]===k)).find(Boolean);
   const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,best?'#3a2c05':'#17307a');g.addColorStop(1,'#050c22');x.fillStyle=g;x.fillRect(0,0,1080,H);
   if(best){x.fillStyle=medaille(best)[3]+'18';for(let i=0;i<18;i++){x.beginPath();x.moveTo(540,420);x.arc(540,420,1600,i*.349,i*.349+.14);x.fill()}}
   const top=H===1920?140:0;
