@@ -1,114 +1,123 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suivi IDF Poomsae 2026</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDF Poomsae 2026, notre équipe</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,800;1,800&display=swap" rel="stylesheet">
 <style>
-:root{--n:#0b2559;--r:#d8232a;--f:#eef1f7;--c:#fff;--t:#111c36}
-*{box-sizing:border-box}body{margin:0;font:16px/1.4 Barlow,sans-serif;background:var(--f);color:var(--t)}
-header{background:var(--n);color:#fff;padding:24px 16px;border-bottom:8px solid var(--r)}
-header div,main{max-width:760px;margin:auto}main{padding:16px}
-h1,h2{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}h1{font-size:2.4rem}h2{margin:24px 0 8px;font-size:1.7rem}
-button,select{font:600 1rem Barlow,sans-serif;padding:9px 14px;border:2px solid var(--n);border-radius:6px;background:var(--c);color:var(--n);cursor:pointer}
-button[aria-pressed=true]{background:var(--n);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.p{background:var(--c);border-left:10px solid;border-radius:4px;padding:12px;margin:8px 0}
-.p b{font:800 1.4rem 'Barlow Condensed',sans-serif}
-.l{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #dde2ec;padding-top:6px;margin-top:6px}
-.live{outline:3px solid var(--r)}#msg:not(:empty){background:#ffe08a;padding:10px;border-radius:4px}
-canvas{width:100%;max-width:400px;display:block;margin:12px 0;box-shadow:0 4px 20px #0003}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 Barlow,sans-serif;background:#06102b;color:#fff;overflow-x:hidden}
+h1,h2,h3,.big{font-family:'Barlow Condensed',sans-serif;line-height:1;margin:0}
+header{position:relative;padding:64px 16px 48px;text-align:center;overflow:hidden}
+header:before,header:after{content:"";position:absolute;left:-20%;width:140%;height:14px;background:#e5252d;transform:rotate(-4deg);animation:belt 1s cubic-bezier(.2,.8,.2,1) both}
+header:before{top:20px}header:after{bottom:12px;background:#2457d6;animation-delay:.2s}
+@keyframes belt{from{translate:-110% 0}}
+h1{font-size:clamp(2.8rem,11vw,6rem);font-style:italic;animation:up .8s both}
+@keyframes up{from{opacity:0;transform:translateY(40px) scale(.95)}}
+main{max-width:900px;margin:auto;padding:16px}h2{font-size:2rem;margin:32px 0 12px}
+button,select{font:600 1rem Barlow,sans-serif;color:#fff;background:#14244f;border:1px solid #40568f;border-radius:99px;padding:10px 16px;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px)}button[aria-pressed=true]{background:#e5252d;border-color:#e5252d}
+.bar{display:flex;flex-wrap:wrap;gap:8px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:linear-gradient(150deg,#172b60,#0d1b42);border:1px solid #2c427e;border-radius:18px;padding:16px;animation:up .6s both}
+.card h3{font-size:1.9rem}.card small{color:#aebce6}.big{font-size:2.6rem}
+.gold{--m:#ffd45a}.silver{--m:#dce4f2}.bronze{--m:#e8955a}
+.gold,.silver,.bronze{border:3px solid var(--m);box-shadow:0 0 28px color-mix(in srgb,var(--m) 50%,transparent);position:relative;overflow:hidden}
+.gold:after,.silver:after,.bronze:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#fff5 50%,transparent 60%);animation:shine 2.8s infinite;pointer-events:none}
+@keyframes shine{from{translate:-100% 0}60%,to{translate:100% 0}}
+.q{border-color:#35d07f}.e{opacity:.65}.live{animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #e5252d88}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
+#msg:not(:empty){background:#ffd45a;color:#06102b;padding:12px;border-radius:12px}
+#cv{width:100%;max-width:420px;display:block;margin:16px auto;border-radius:16px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
 </style></head><body>
-<header><div><h1 id="titre"></h1><span id="sous"></span></div></header>
+<canvas id="fx"></canvas>
+<header><h1>Notre équipe<br>sur le tapis</h1><p id="sous"></p></header>
 <main>
 <p id="msg"></p>
+<section id="podium"></section>
 <div class="bar" id="filtres"></div>
-<div id="liste"></div>
-<h2>Affiches pour les réseaux</h2>
+<h2>Les passages</h2><div class="grid" id="liste"></div>
+<h2>Créer une affiche</h2>
 <div class="bar">
-<select id="type" aria-label="Type d’affiche"><option value="a">Par athlète</option><option value="g">Programme et résultats de l’équipe</option><option value="c">Annonce et bilan général</option></select>
+<select id="type" aria-label="Type"><option value="a">Par athlète</option><option value="g">Toute l’équipe</option><option value="c">Bilan général</option></select>
 <select id="qui" aria-label="Athlète"></select>
 <select id="fmt" aria-label="Format"><option value="1350">Publication 4:5</option><option value="1920">Story 9:16</option></select>
-<button id="dl">Télécharger l’image</button>
-</div>
-<canvas id="cv"></canvas>
+<button id="dl">Télécharger</button><button id="sh">Partager</button>
+</div><canvas id="cv"></canvas>
 </main>
-<script src="data.js"></script>
 <script>
-const $=id=>document.getElementById(id), COL=['#6b5b95','#4472c4','#e46c17','#4f8f2f'];
-let D=window.DATA, filtre='';
-function res(v){
-  if(!v) return '';
-  const [k,n]=String(v).trim().split(/\s+/), K=k.toUpperCase();
-  const t=K==='Q'?'Qualifié':K==='E'?'Éliminé':k==='1'?'🥇 1re place':k==='2'?'🥈 2e place':k==='3'?'🥉 3e place':k+'e place';
-  return t+(n?' ('+n+')':'');
+const $=i=>document.getElementById(i), demo=new URLSearchParams(location.search).has('demo');
+const R={preliminary:'Préliminaire','semi-final':'Demi-finale',final:'Finale'};
+const M={or:['gold','🥇','Champion !','#ffd45a'],argent:['silver','🥈','Médaille d’argent','#dce4f2'],bronze:['bronze','🥉','Médaille de bronze','#e8955a']};
+let D, filtre='', brut='', fetes=new Set();
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+const medaille=p=>p.round==='final'&&M[norm(p.resultat)];
+const etat=p=>{const r=norm(p.resultat);return r.startsWith('qualif')?'q':r.startsWith('elimin')?'e':''};
+const noms=p=>p.nom.split(' + ');
+const tous=()=>[...new Set(D.passages.flatMap(noms))];
+const visibles=()=>D.passages.filter(p=>!D.passages.some(x=>x.nom===p.nom&&x.categorie===p.categorie&&x.heure<p.heure&&etat(x)==='e'));
+const de=n=>visibles().filter(p=>noms(p).includes(n));
+function texte(p){
+  const m=medaille(p), e=etat(p);
+  return (m?m[1]+' '+m[2]:e==='q'?'Qualification':e==='e'?'Parcours terminé':p.rang?'Classement : '+p.rang:p.resultat)+(p.note?' · '+p.note:'');
 }
-// un athlète éliminé n'apparaît plus dans les phases suivantes de la catégorie
-const actif=(p,a)=>!D.passages.some(x=>x!==p&&x.cat===p.cat&&x.debut<p.debut&&/^e/i.test(x.res[a]||''));
-const de=a=>D.passages.filter(p=>a in p.res&&actif(p,a));
-const prenom=a=>D.athletes[a].split(' ')[0];
-function lieu(p,a){
-  const g=p.groupe;
-  if(!g) return {aire:p.aire,txt:p.debut+', aire '+p.aire};
-  const n=a?g[a]:0;
-  if(n===1) return {aire:1,txt:'10:40, aire 1'};
-  if(n===2) return {aire:2,txt:'11:19, aire 2'};
-  return {aire:0,txt:'10:40 aire 1 ou 11:19 aire 2'};
-}
-function enCours(p){
-  const m=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Paris'});
-  const h=m.slice(11,16);
-  return m.startsWith(D.date)&&h>=p.debut&&h<p.fin;
-}
+const live=p=>{const n=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Paris'}),h=n.slice(11,16);return n.startsWith('2026-12-12')&&h>=p.heure&&h<p.fin&&!p.resultat};
+const carte=(p,i)=>{const m=medaille(p);return `<article class="card ${m?m[0]:etat(p)} ${live(p)?'live':''}" style="animation-delay:${live(p)?0:i*60}ms">
+<div class="big">${p.heure} <small>aire ${p.aire}</small></div><h3>${p.nom}</h3><div>${p.categorie}, ${R[p.round]||p.round}</div>
+<small>Poomsae ${p.poomsae}${live(p)?' · en cours (horaire prévu)':''}</small><div class="big">${texte(p)}</div></article>`};
 function page(){
-  $('titre').textContent=D.titre;
-  $('sous').textContent='Samedi 12 décembre 2026'+(D.club?', '+D.club:'');
+  $('sous').textContent=(demo?'DÉMONSTRATION, résultats fictifs. ':'')+'Sélections Régionales IDF Poomsae, 12 décembre 2026'+(D.club?', '+D.club:'');
   $('msg').textContent=D.message;
-  $('filtres').innerHTML=[['','Tous'],...Object.keys(D.athletes).map(a=>[a,prenom(a)])]
-    .map(([a,n])=>`<button data-a="${a}" aria-pressed="${a===filtre}">${n}</button>`).join('');
-  $('liste').innerHTML=(filtre?de(filtre):D.passages).map(p=>{
-    const noms=Object.keys(p.res).filter(a=>actif(p,a)&&(!filtre||a===filtre));
-    if(!noms.length) return '';
-    const l=lieu(p,filtre);
-    return `<div class="p ${enCours(p)?'live':''}" style="border-color:${COL[l.aire]}"><b>${l.txt}</b>${enCours(p)?' <strong style="color:var(--r)">En cours (horaire prévu)</strong>':''}
-    <div>${p.cat}, ${p.phase.toLowerCase()}. Poomsae ${p.poomsae}</div>`+
-    noms.map(a=>`<div class="l"><span>${D.athletes[a]}${p.groupe&&p.groupe[a]?' (aire '+p.groupe[a]+')':''}</span><strong>${res(p.res[a])}</strong></div>`).join('')+'</div>';
-  }).join('');
+  const w=visibles().filter(medaille);
+  $('podium').innerHTML=w.length?'<h2>Le mur des champions</h2><div class="grid">'+w.map((p,i)=>{const m=medaille(p);return `<button class="card ${m[0]}" data-fete="1"><div style="font-size:4rem">${m[1]}</div><h3>${p.nom}</h3>${m[2]}<br>${p.categorie}</button>`}).join('')+'</div><p></p>':'';
+  $('filtres').innerHTML=['',...tous()].map(n=>`<button data-n="${n}" aria-pressed="${n===filtre}">${n?n.split(' ')[0]:'Toute l’équipe'}</button>`).join('');
+  $('liste').innerHTML=(filtre?de(filtre):visibles()).map(carte).join('');
+  const neuf=w.filter(p=>!fetes.has(p.nom+p.categorie));
+  neuf.forEach(p=>fetes.add(p.nom+p.categorie)); if(neuf.length) confettis();
+}
+function confettis(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const c=$('fx'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const P=Array.from({length:220},(_,i)=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:3+Math.random()*5,c:['#ffd45a','#e5252d','#fff','#2457d6'][i%4]}));
+  let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach((p,i)=>{p.y+=p.v;p.x+=Math.sin((t+i)/15)*2;x.fillStyle=p.c;x.fillRect(p.x,p.y,9,14*Math.abs(Math.cos((t+i)/9)))});
+  if(++t<300)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
 }
 function affiche(){
-  const type=$('type').value, a=$('qui').value, H=+$('fmt').value, cv=$('cv'), x=cv.getContext('2d');
-  $('qui').hidden=type!=='a';
-  cv.width=1080; cv.height=H;
-  const txt=(s,px,py,taille,coul='#fff',max=960,gras=800)=>{x.font=`${gras} ${taille}px "Barlow Condensed",sans-serif`;x.fillStyle=coul;x.fillText(s,px,py,max)};
-  x.fillStyle='#0b2559';x.fillRect(0,0,1080,H);
-  x.fillStyle='#d8232a';x.fillRect(0,300,1080,14);
-  const top=H===1920?60:0; // marge haute des stories
-  txt(D.titre+', 12.12.2026',60,70+top,40,'#b9c6e8');
-  txt(type==='a'?D.athletes[a]:type==='g'?'Notre équipe':'Jour de compétition',60,190+top,110);
-  if(D.club) txt(D.club,60,260+top,48);
-  let rows=[];
-  if(type==='a') rows=de(a).map(p=>[lieu(p,a).txt,p.cat+', '+p.phase.toLowerCase(),res(p.res[a])||p.poomsae,lieu(p,a).aire]);
-  else if(type==='g') rows=D.passages.map(p=>{
-    const n=Object.keys(p.res).filter(k=>actif(p,k));
-    return n.length&&[p.groupe?'10:40':p.debut+'  A'+p.aire,p.cat+', '+p.phase.toLowerCase(),n.map(k=>prenom(k)+(p.res[k]?' : '+res(p.res[k]):'')).join(', '),p.aire];
-  }).filter(Boolean);
-  else rows=Object.keys(D.athletes).map(k=>{
-    const podiums=de(k).filter(p=>p.phase==='Finale'&&/^[123](\s|$)/.test(p.res[k])).map(p=>res(p.res[k])+', '+p.cat);
-    return [D.athletes[k],'',podiums.join(' | ')||[...new Set(de(k).map(p=>p.cat))].join(', '),0];
-  });
-  const y0=360+top, h=Math.min(190,(H-y0-60-top)/Math.max(rows.length,1));
-  rows.forEach(([g,m,b,aire],i)=>{
-    const y=y0+i*h, s=Math.min(1,h/150);
-    x.fillStyle='#fff';x.fillRect(40,y,1000,h-12);
-    x.fillStyle=COL[aire];x.fillRect(40,y,16,h-12);
-    txt(g+(m?'   '+m:''),80,y+(h-12)*.45,52*s+6,'#0b2559');
-    txt(b,80,y+(h-12)*.85,40*s+6,'#d8232a');
-  });
+  const t=$('type').value,a=$('qui').value,H=+$('fmt').value,c=$('cv'),x=c.getContext('2d');
+  $('qui').hidden=t!=='a';c.width=1080;c.height=H;
+  const ecrit=(s,y,taille,coul='#fff')=>{x.font=`italic 800 ${taille}px "Barlow Condensed",sans-serif`;x.textAlign='center';x.fillStyle=coul;x.fillText(s,540,y,980)};
+  const liste=t==='a'?de(a):visibles(), gagne=liste.filter(medaille);
+  const best=['or','argent','bronze'].map(k=>gagne.find(p=>norm(p.resultat)===k)).find(Boolean);
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,best?'#3a2c05':'#17307a');g.addColorStop(1,'#050c22');x.fillStyle=g;x.fillRect(0,0,1080,H);
+  if(best){x.fillStyle=medaille(best)[3]+'18';for(let i=0;i<18;i++){x.beginPath();x.moveTo(540,420);x.arc(540,420,1600,i*.349,i*.349+.14);x.fill()}}
+  const top=H===1920?140:0;
+  ecrit('Sélections Régionales IDF Poomsae 2026',80+top,44,'#c7d3f5');
+  ecrit(t==='a'?a:t==='g'?'Notre équipe':'Le bilan',210+top,130);
+  if(D.club)ecrit(D.club,280+top,50);
+  let y=340+top;
+  if(best&&t==='a'){const m=medaille(best);ecrit(m[1],y+190,200);ecrit(m[2],y+310,100,m[3]);y+=350}
+  let L;
+  if(t==='c') L=gagne.length?gagne.map(p=>[medaille(p)[1]+' '+p.nom,p.categorie]):tous().map(n=>[n,[...new Set(de(n).map(p=>p.categorie))].join(', ')]);
+  else L=liste.map(p=>[(t==='g'?p.nom+', ':'')+(R[p.round]||p.round),texte(p)||`${p.heure}, aire ${p.aire}`]);
+  const h=Math.min(150,(H-y-60-top)/Math.max(L.length,1)),s=Math.min(1,h/130);
+  L.forEach(([u,v],i)=>{x.fillStyle='#ffffff14';x.fillRect(50,y+i*h,980,h-8);ecrit(u,y+i*h+h*.45,54*s);ecrit(v,y+i*h+h*.83,40*s,'#ffd45a')});
+  if(demo)ecrit('DÉMO, résultats fictifs',H-20,50,'#ff6b6b');
 }
-$('qui').innerHTML=Object.entries(D.athletes).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
-$('filtres').onclick=e=>{if('a' in e.target.dataset){filtre=e.target.dataset.a;page()}};
-['type','qui','fmt'].forEach(i=>$(i).onchange=affiche);
-$('dl').onclick=()=>{const l=document.createElement('a');l.download=`idf-${$('type').value==='a'?$('qui').value:$('type').value==='g'?'equipe':'general'}-${$('fmt').value}.png`;l.href=$('cv').toDataURL();l.click()};
-page();affiche();document.fonts.load('800 50px "Barlow Condensed"').then(affiche);
-// relit data.js chaque minute, sans recharger la page
-setInterval(()=>{const s=document.createElement('script');s.src='data.js?t='+Date.now();s.onload=()=>{D=window.DATA;page();affiche();s.remove()};document.body.append(s)},60000);
+const fichier=()=>`idf-${$('type').value==='a'?$('qui').value.split(' ')[0]:$('type').value==='g'?'equipe':'bilan'}.png`;
+$('dl').onclick=()=>{const l=document.createElement('a');l.download=fichier();l.href=$('cv').toDataURL();l.click()};
+$('sh').onclick=()=>$('cv').toBlob(b=>{const f=new File([b],fichier(),{type:'image/png'});navigator.canShare?.({files:[f]})?navigator.share({files:[f]}).catch(()=>{}):$('dl').click()});
+['type','qui','fmt'].forEach(i=>$(i).onchange=()=>{affiche();if($('type').value==='a'&&de($('qui').value).some(medaille))confettis()});
+$('filtres').onclick=e=>{const n=e.target.dataset.n;if(n===undefined)return;filtre=n;if(n){$('qui').value=n;$('type').value='a'}page();affiche();if(n&&de(n).some(medaille))confettis()};
+$('podium').onclick=e=>{if(e.target.closest('[data-fete]'))confettis()};
+async function charge(){
+  try{
+    const t=await (await fetch('data.json',{cache:'no-store'})).text();
+    if(t!==brut){
+      D=JSON.parse(t);brut=t;
+      if(demo)D.passages.forEach(p=>{if(p.round!=='final')p.resultat='qualifier';else{p.resultat=p.nom.includes('+')?'argent':/Swanny|Lucie|Moussa/.test(p.nom)?'or':'';}if(p.resultat)p.note='7.89'});
+      if(!$('qui').options.length)$('qui').innerHTML=tous().map(n=>`<option>${n}</option>`).join('');
+      affiche();
+    }
+    page();document.fonts.load('italic 800 50px "Barlow Condensed"').then(affiche);
+  }catch(e){$('msg').textContent='Impossible de lire data.json. Vérifiez les virgules et les guillemets.'}
+}
+charge();setInterval(charge,60000);
 </script></body></html>

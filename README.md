@@ -1,12 +1,20 @@
 # Suivi IDF Poomsae 2026
 
-## Mise en ligne (GitHub Pages)
-1. Créer un dépôt public, puis « Add file > Upload files » : `index.html`, `data.js`, `README.md`.
-2. Settings > Pages > Source « Deploy from a branch », branche `main`, dossier `/ (root)`.
-3. L’adresse du site s’affiche sur cette même page après une à deux minutes.
+## Mise en ligne
+Envoyer `index.html`, `data.json` et `README.md` dans le dépôt (supprimer l’ancien `data.js`), puis Settings > Pages > branche `main`.
 
-## Le jour J
-Ouvrir `data.js` sur GitHub, cliquer sur le crayon, changer la valeur, puis « Commit changes ».
-Exemple : `res:{swanny:""}` devient `res:{swanny:"1 8.12"}`.
-Le site se met à jour après le redéploiement (une à deux minutes en général).
-Garder les guillemets et les virgules : une erreur de syntaxe bloque la mise à jour.
+## Modifier un résultat dans data.json
+    "nom": "Moussa Sissoko",
+    "categorie": "Individuel U40 Hommes",
+    "round": "semi-final",
+    "resultat": "qualifier",
+    "note": "7.89",
+
+- round : preliminary, semi-final, final
+- resultat : qualifier, elimine, or, argent, bronze (médailles en finale uniquement), ou vide
+- rang : pour une place hors podium, ex. "5"
+- message (en haut du fichier) : annonce affichée sur le site
+
+## Essayer les animations
+Ajouter `?demo` à la fin de l’adresse du site (résultats fictifs).
+Le site ne s’ouvre pas par double-clic : il doit être en ligne (GitHub Pages).
