@@ -4,7 +4,7 @@
 Envoyer `index.html`, `data.json` et `README.md` dans le dépôt (supprimer l’ancien `data.js`), puis Settings > Pages > branche `main`.
 
 ## Modifier un résultat dans data.json
-    "nom": "Moussa Sissoko",
+    "nom": "Moussa S.",
     "categorie": "Individuel U40 Hommes",
     "round": "semi-final",
     "resultat": "qualifier",
