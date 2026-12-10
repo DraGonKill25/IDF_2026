@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suivi IDF Poomsae 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0b2559;--r:#d8232a;--f:#eef1f7;--c:#fff;--t:#111c36}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 Barlow,sans-serif;background:var(--f);color:var(--t)}
+header{background:var(--n);color:#fff;padding:24px 16px;border-bottom:8px solid var(--r)}
+header div,main{max-width:760px;margin:auto}main{padding:16px}
+h1,h2{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}h1{font-size:2.4rem}h2{margin:24px 0 8px;font-size:1.7rem}
+button,select{font:600 1rem Barlow,sans-serif;padding:9px 14px;border:2px solid var(--n);border-radius:6px;background:var(--c);color:var(--n);cursor:pointer}
+button[aria-pressed=true]{background:var(--n);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.p{background:var(--c);border-left:10px solid;border-radius:4px;padding:12px;margin:8px 0}
+.p b{font:800 1.4rem 'Barlow Condensed',sans-serif}
+.l{display:flex;justify-content:space-between;gap:8px;border-top:1px solid #dde2ec;padding-top:6px;margin-top:6px}
+.live{outline:3px solid var(--r)}#msg:not(:empty){background:#ffe08a;padding:10px;border-radius:4px}
+canvas{width:100%;max-width:400px;display:block;margin:12px 0;box-shadow:0 4px 20px #0003}
+</style></head><body>
+<header><div><h1 id="titre"></h1><span id="sous"></span></div></header>
+<main>
+<p id="msg"></p>
+<div class="bar" id="filtres"></div>
+<div id="liste"></div>
+<h2>Affiches pour les réseaux</h2>
+<div class="bar">
+<select id="type" aria-label="Type d’affiche"><option value="a">Par athlète</option><option value="g">Programme et résultats de l’équipe</option><option value="c">Annonce et bilan général</option></select>
+<select id="qui" aria-label="Athlète"></select>
+<select id="fmt" aria-label="Format"><option value="1350">Publication 4:5</option><option value="1920">Story 9:16</option></select>
+<button id="dl">Télécharger l’image</button>
+</div>
+<canvas id="cv"></canvas>
+</main>
+<script src="data.js"></script>
+<script>
+const $=id=>document.getElementById(id), COL=['#6b5b95','#4472c4','#e46c17','#4f8f2f'];
+let D=window.DATA, filtre='';
+function res(v){
+  if(!v) return '';
+  const [k,n]=String(v).trim().split(/\s+/), K=k.toUpperCase();
+  const t=K==='Q'?'Qualifié':K==='E'?'Éliminé':k==='1'?'🥇 1re place':k==='2'?'🥈 2e place':k==='3'?'🥉 3e place':k+'e place';
+  return t+(n?' ('+n+')':'');
+}
+// un athlète éliminé n'apparaît plus dans les phases suivantes de la catégorie
+const actif=(p,a)=>!D.passages.some(x=>x!==p&&x.cat===p.cat&&x.debut<p.debut&&/^e/i.test(x.res[a]||''));
+const de=a=>D.passages.filter(p=>a in p.res&&actif(p,a));
+const prenom=a=>D.athletes[a].split(' ')[0];
+function lieu(p,a){
+  const g=p.groupe;
+  if(!g) return {aire:p.aire,txt:p.debut+', aire '+p.aire};
+  const n=a?g[a]:0;
+  if(n===1) return {aire:1,txt:'10:40, aire 1'};
+  if(n===2) return {aire:2,txt:'11:19, aire 2'};
+  return {aire:0,txt:'10:40 aire 1 ou 11:19 aire 2'};
+}
+function enCours(p){
+  const m=new Date().toLocaleString('sv-SE',{timeZone:'Europe/Paris'});
+  const h=m.slice(11,16);
+  return m.startsWith(D.date)&&h>=p.debut&&h<p.fin;
+}
+function page(){
+  $('titre').textContent=D.titre;
+  $('sous').textContent='Samedi 12 décembre 2026'+(D.club?', '+D.club:'');
+  $('msg').textContent=D.message;
+  $('filtres').innerHTML=[['','Tous'],...Object.keys(D.athletes).map(a=>[a,prenom(a)])]
+    .map(([a,n])=>`<button data-a="${a}" aria-pressed="${a===filtre}">${n}</button>`).join('');
+  $('liste').innerHTML=(filtre?de(filtre):D.passages).map(p=>{
+    const noms=Object.keys(p.res).filter(a=>actif(p,a)&&(!filtre||a===filtre));
+    if(!noms.length) return '';
+    const l=lieu(p,filtre);
+    return `<div class="p ${enCours(p)?'live':''}" style="border-color:${COL[l.aire]}"><b>${l.txt}</b>${enCours(p)?' <strong style="color:var(--r)">En cours (horaire prévu)</strong>':''}
+    <div>${p.cat}, ${p.phase.toLowerCase()}. Poomsae ${p.poomsae}</div>`+
+    noms.map(a=>`<div class="l"><span>${D.athletes[a]}${p.groupe&&p.groupe[a]?' (aire '+p.groupe[a]+')':''}</span><strong>${res(p.res[a])}</strong></div>`).join('')+'</div>';
+  }).join('');
+}
+function affiche(){
+  const type=$('type').value, a=$('qui').value, H=+$('fmt').value, cv=$('cv'), x=cv.getContext('2d');
+  $('qui').hidden=type!=='a';
+  cv.width=1080; cv.height=H;
+  const txt=(s,px,py,taille,coul='#fff',max=960,gras=800)=>{x.font=`${gras} ${taille}px "Barlow Condensed",sans-serif`;x.fillStyle=coul;x.fillText(s,px,py,max)};
+  x.fillStyle='#0b2559';x.fillRect(0,0,1080,H);
+  x.fillStyle='#d8232a';x.fillRect(0,300,1080,14);
+  const top=H===1920?60:0; // marge haute des stories
+  txt(D.titre+', 12.12.2026',60,70+top,40,'#b9c6e8');
+  txt(type==='a'?D.athletes[a]:type==='g'?'Notre équipe':'Jour de compétition',60,190+top,110);
+  if(D.club) txt(D.club,60,260+top,48);
+  let rows=[];
+  if(type==='a') rows=de(a).map(p=>[lieu(p,a).txt,p.cat+', '+p.phase.toLowerCase(),res(p.res[a])||p.poomsae,lieu(p,a).aire]);
+  else if(type==='g') rows=D.passages.map(p=>{
+    const n=Object.keys(p.res).filter(k=>actif(p,k));
+    return n.length&&[p.groupe?'10:40':p.debut+'  A'+p.aire,p.cat+', '+p.phase.toLowerCase(),n.map(k=>prenom(k)+(p.res[k]?' : '+res(p.res[k]):'')).join(', '),p.aire];
+  }).filter(Boolean);
+  else rows=Object.keys(D.athletes).map(k=>{
+    const podiums=de(k).filter(p=>p.phase==='Finale'&&/^[123](\s|$)/.test(p.res[k])).map(p=>res(p.res[k])+', '+p.cat);
+    return [D.athletes[k],'',podiums.join(' | ')||[...new Set(de(k).map(p=>p.cat))].join(', '),0];
+  });
+  const y0=360+top, h=Math.min(190,(H-y0-60-top)/Math.max(rows.length,1));
+  rows.forEach(([g,m,b,aire],i)=>{
+    const y=y0+i*h, s=Math.min(1,h/150);
+    x.fillStyle='#fff';x.fillRect(40,y,1000,h-12);
+    x.fillStyle=COL[aire];x.fillRect(40,y,16,h-12);
+    txt(g+(m?'   '+m:''),80,y+(h-12)*.45,52*s+6,'#0b2559');
+    txt(b,80,y+(h-12)*.85,40*s+6,'#d8232a');
+  });
+}
+$('qui').innerHTML=Object.entries(D.athletes).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+$('filtres').onclick=e=>{if('a' in e.target.dataset){filtre=e.target.dataset.a;page()}};
+['type','qui','fmt'].forEach(i=>$(i).onchange=affiche);
+$('dl').onclick=()=>{const l=document.createElement('a');l.download=`idf-${$('type').value==='a'?$('qui').value:$('type').value==='g'?'equipe':'general'}-${$('fmt').value}.png`;l.href=$('cv').toDataURL();l.click()};
+page();affiche();document.fonts.load('800 50px "Barlow Condensed"').then(affiche);
+// relit data.js chaque minute, sans recharger la page
+setInterval(()=>{const s=document.createElement('script');s.src='data.js?t='+Date.now();s.onload=()=>{D=window.DATA;page();affiche();s.remove()};document.body.append(s)},60000);
+</script></body></html>
